@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stella &amp; Aashiq — Sri Lanka 2026</title>
+<meta name="claude:search" content="A shared photo and video gallery for a trip to Sri Lanka and a wedding. Guests upload their pictures and clips, browse them in a plain square grid, open them full size, and download them, and write messages in a guestbook. Minimal white page set in Helvetica under a looping video of pink sunset waves on a beach, like an Are.na channel or a shared wedding album.">
+<style>
+:root{color-scheme:light;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--sun:linear-gradient(90deg,#8fd3ff,#ffb3d4 50%,#ffe27a);--acc:#f2559b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--ink);border-radius:999px;min-height:40px;padding:0 14px;background:#fff;color:var(--ink)}
+button:hover{background:var(--ink);color:#fff}
+button.dark{background:var(--ink);color:#fff}
+button.dark:hover{background:var(--acc);border-color:var(--acc)}
+button:disabled{opacity:.35;cursor:default;background:#fff;color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.rule{height:4px;background:var(--sun)}
+header .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;padding-block:44px 32px}
+.acts{justify-content:center}
+.rule{display:none}
+header{position:relative;overflow:hidden;isolation:isolate;background:#8e8a99 url(sea.jpg) center 18%/cover;color:#fff;min-height:min(78vh,640px);display:flex;align-items:flex-start}
+header .wrap{position:relative;z-index:2;width:100%;padding-bottom:200px!important}
+.bgv{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;opacity:0}
+.bgv.on{opacity:1}
+
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(40,36,56,.45) 0%,rgba(40,36,56,.18) 45%,rgba(40,36,56,0) 70%)}
+header h1,#sub,.stats,.stats b,#addNote{color:#fff!important;text-shadow:0 1px 18px rgba(30,20,40,.45)}
+
+header h1{font-size:clamp(34px,6vw,60px)}
+#sub{margin:8px 0 0;color:var(--mute);font-size:17px}
+.stats{display:flex;gap:28px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:28px;color:var(--ink);font-weight:300;letter-spacing:-.02em}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+#addNote{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<div class="rule"></div>
+<header>
+  <video class="bgv on" muted playsinline preload="auto" poster="sea.jpg" src="sea.mp4" aria-hidden="true"></video><video class="bgv" muted playsinline preload="auto" src="sea.mp4" aria-hidden="true"></video><div class="shade" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1 id="title">Stella &amp; Aashiq ❤️</h1>
+      <p id="sub">Sri Lanka 2026 &nbsp;💍 🌴 🌅</p>
+      <div class="acts">
+        <button class="dark" id="addBtn" disabled>+ Add photos &amp; videos</button>
+        <button id="gbJump">Sign the guestbook</button>
+      </div>
+      <p id="addNote">Loading the gallery…</p>
+    </div>
+    <div class="stats">
+      <div><b id="nPhotos">0</b>photos</div>
+      <div><b id="nVideos">0</b>videos</div>
+      <div><b id="nPeople">0</b>people</div>
+    </div>
+  </div>
+</header>
+
+<style>
+#upload .wrap{padding-block:28px}
+#drop{border-radius:18px;border:1px dashed #ffb3d4;padding:28px 20px;text-align:center;background:#fff7fb}
+#drop.over{background:#ffeef6}
+#drop h2{font-size:20px}
+#drop p{margin:6px 0 16px;color:var(--mute);font-size:13px}
+#credit,#caption{border-radius:12px;width:min(100%,420px);border:1px solid var(--line);background:#fff;padding:9px 10px;margin:0 auto 12px;display:block;font-size:16px}
+#queue{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+#queue li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}
+#queue .th{border-radius:8px;width:40px;height:40px;object-fit:contain;background:#f6f6f6}
+#queue .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#queue .st{color:var(--mute)}
+#queue .st.err{color:#d23a2a}#queue .st.ok{color:var(--acc)}
+</style>
+<section id="upload" class="hide" aria-label="Upload">
+  <div class="wrap">
+    <div id="drop">
+      <h2>Drop photos &amp; videos here</h2>
+      <p>JPG, PNG, WebP, GIF, MP4 or WebM · up to 32 MB each</p>
+      <input id="credit" maxlength="60" autocomplete="name" placeholder="Your name (who took these)" aria-label="Your name">
+      <input id="caption" maxlength="140" placeholder="Optional caption for this batch, e.g. Rehearsal dinner">
+      <button id="pick">Choose files</button>
+      <input type="file" id="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" class="hide">
+    </div>
+    <ul id="queue"></ul>
+  </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px;font-size:13px}
+.chips{display:flex;gap:0}
+.chips button{border:0;min-height:40px;padding:0 10px;color:var(--mute)}
+.chips button:hover{background:none;color:var(--ink)}
+.chips button[aria-pressed=true]{color:var(--ink);background:#ffe4f0}
+.bar select{border-radius:999px;min-height:40px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:16px}
+.bar .sp{flex:1}
+#selInfo{color:var(--mute)}
+</style>
+<nav class="bar" aria-label="Gallery controls">
+  <div class="wrap">
+    <div class="chips" role="group" aria-label="Show">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="image" aria-pressed="false">Photos</button>
+      <button data-f="video" aria-pressed="false">Videos</button>
+    </div>
+    <select id="who" aria-label="Shared by"><option value="">Everyone</option></select>
+    <select id="sort" aria-label="Order"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+    <span class="sp"></span>
+    <span id="selInfo"></span>
+    <button id="selBtn">Select</button>
+    <button class="dark" id="dlBtn">Download all</button>
+  </div>
+</nav>
+
+<style>
+main .wrap{padding-block:32px 56px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:36px 28px}
+@media(max-width:480px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}}
+.card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:center;min-height:0}
+.card:hover{background:none;color:inherit}
+.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);padding:14px;background:#fff;transition:border-color .15s}
+.card:hover .sq{border-color:#ffb3d4}
+.sq img,.sq video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.sq video{width:100%;height:100%}
+.sq img{border-radius:6px}
+.meta{display:block;margin-top:8px;font-size:12px;line-height:1.35}
+.meta b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{color:var(--mute)}
+.play{border-radius:999px;position:absolute;top:8px;left:8px;font-size:11px;padding:2px 6px;background:#fff;border:1px solid var(--line)}
+.tick{border-radius:50%;position:absolute;top:8px;right:8px;width:22px;height:22px;border:1px solid var(--ink);background:#fff;display:none}
+.selecting .tick{display:block}
+.card.on .sq{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card.on .tick{background:var(--acc);border-color:var(--acc)}
+.card.on .tick::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#empty{text-align:center;padding:64px 20px;color:var(--mute)}
+#empty h2{color:var(--ink);font-size:22px;margin-bottom:6px}
+</style>
+<main>
+  <div class="wrap">
+    <div id="grid"></div>
+    <div id="empty" class="hide"><h2>No pictures yet</h2><p id="emptyTxt">Be the first to add some from the trip.</p></div>
+  </div>
+</main>
+
+<style>
+#guestbook{background:#fff7fb;border-top:1px solid var(--line)}
+#guestbook .wrap{padding-block:48px 56px}
+#guestbook h2{font-size:clamp(28px,4vw,40px);text-align:center}
+#guestbook .lede{text-align:center;color:var(--mute);margin:8px 0 24px}
+#gbForm{max-width:620px;margin:0 auto 36px;display:grid;gap:10px}
+#gbName{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+#gbText{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:16px;line-height:1.5;font-family:inherit;background:#fff;color:var(--ink)}
+#gbForm .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+#gbList{columns:280px;column-gap:20px}
+.note{break-inside:avoid;margin:0 0 20px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px}
+.note p{margin:0 0 12px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .by{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.note .by b{color:var(--ink);font-weight:700}
+.note button{min-height:32px;padding:0 10px;font-size:12px;border-color:var(--line);color:var(--mute)}
+.note:nth-child(3n+1){border-top:4px solid #8fd3ff}.note:nth-child(3n+2){border-top:4px solid #ffb3d4}.note:nth-child(3n){border-top:4px solid #ffe27a}
+#gbEmpty{text-align:center;color:var(--mute)}
+</style>
+<section id="guestbook" aria-labelledby="gbH">
+  <div class="wrap">
+    <h2 id="gbH">Guestbook 💌</h2>
+    <p class="lede">Leave a note for Stella &amp; Aashiq.</p>
+    <form id="gbForm" class="hide">
+      <input id="gbName" maxlength="60" autocomplete="name" placeholder="Your name" aria-label="Your name">
+      <textarea id="gbText" maxlength="800" placeholder="Write your message…" aria-label="Your message"></textarea>
+      <div class="row"><span id="gbCount">0 / 800</span><button class="dark" type="submit" id="gbSend">Sign the guestbook</button></div>
+    </form>
+    <p id="gbNote" class="lede hide"></p>
+    <div id="gbList"></div>
+    <p id="gbEmpty" class="hide">No messages yet. Write the first one.</p>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+footer .emo{width:100%;font-size:20px;letter-spacing:.2em;text-align:center;padding-bottom:6px}
+footer .wrap{padding-block:20px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.meter{border-radius:4px;width:160px;height:4px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
+.meter i{display:block;height:100%;background:var(--sun);width:0}
+</style>
+<footer><div class="wrap"><span class="emo" aria-label="Stella and Aashiq, Sri Lanka 2026">💍 🥂 💐 🌺 🌴 🥥 🐘 🌊 🌅</span><span id="usage"></span><span>Full resolution, as uploaded. You can only delete your own uploads.</span></div></footer>
+<div class="rule"></div>
+
+<style>
+#lb{position:fixed;inset:0;z-index:20;background:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#lb .top,#lb .bot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;font-size:13px}
+#lb .top{border-bottom:1px solid var(--line)}
+#lb .top .sp{flex:1}
+#lb .stage{display:grid;place-items:center;padding:24px 64px;position:relative}
+#lb .stage img,#lb .stage video{border-radius:10px;max-width:100%;max-height:100%;object-fit:contain}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;padding:0;font-size:20px;border-color:var(--line)}
+#lb .prev{left:12px}#lb .next{right:12px}
+#lb .cap{font-size:14px}#lb .cap small{display:block;color:var(--mute);font-size:12px}
+#lb a{color:var(--acc)}
+@media(max-width:600px){#lb .stage{padding:12px}#lb .nav{top:auto;bottom:8px;transform:none}}
+#dlg{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.8);display:grid;place-items:center;padding:20px}
+#dlg>div{border-radius:18px;background:#fff;border:1px solid var(--ink);padding:22px;max-width:380px}
+#dlg p{margin:0 0 16px}
+#toast{border-radius:999px;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;padding:9px 16px;font-size:13px;max-width:calc(100% - 32px)}
+</style>
+<div id="lb" class="hide" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="top"><span id="lbCount"></span><span class="sp"></span>
+    <button class="dark" id="lbDl">Download</button>
+    <button id="lbDel" class="hide">Delete</button>
+    <button id="lbClose" aria-label="Close">Close</button></div>
+  <div class="stage"><button class="nav prev" id="lbPrev" aria-label="Previous">‹</button><div id="lbMedia" style="display:contents"></div><button class="nav next" id="lbNext" aria-label="Next">›</button></div>
+  <div class="bot"><div class="cap" id="lbCap"></div></div>
+</div>
+<div id="dlg" class="hide" role="alertdialog" aria-modal="true"><div><p id="dlgTxt"></p><button class="dark" id="dlgYes">Delete</button> <button id="dlgNo">Keep it</button></div></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const S={items:[],f:'all',who:'',sort:'desc',sel:new Set(),selecting:false,names:{},me:null,canEdit:false,owner:false,db:null,assets:null,dl:null,user:null,open:-1,settings:{}};
+const OK_IMG=['image/jpeg','image/png','image/webp','image/gif'],OK_VID=['video/mp4','video/webm'],MAX=32*1024*1024;
+const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'};
+const blob=id=>'/_blob/'+encodeURIComponent(id);
+const nm=id=>S.names[id]||'Someone';
+const who=x=>(typeof x.credit==='string'&&x.credit.trim())||(typeof x.name2==='string'&&x.name2)||nm(x.by);
+const NK='gal.name';const getName=()=>{try{return localStorage.getItem(NK)||''}catch(e){return ''}};const setName=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
+const fmt=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const mb=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3500)}
+
+function view(){
+  let v=S.items.filter(x=>(S.f==='all'||x.kind===S.f)&&(!S.who||who(x)===S.who));
+  return S.sort==='asc'?v.slice().reverse():v;
+}
+
+function mediaEl(x,thumb){
+  if(x.kind==='video'){const v=document.createElement('video');v.src=blob(x.asset)+(thumb?'#t=0.1':'');v.preload='metadata';v.muted=thumb;v.playsInline=true;if(!thumb){v.controls=true;v.autoplay=true}return v}
+  const i=document.createElement('img');i.src=blob(x.asset);i.alt=x.caption||('Photo by '+who(x));if(thumb)i.loading='lazy';
+  i.onerror=()=>{i.alt='This picture can’t be shown here'};return i;
+}
+
+const cards=new Map();
+function render(){
+  const v=view(),g=$('#grid');
+  document.body.classList.toggle('selecting',S.selecting);
+  const keep=new Set(v.map(x=>x.id));
+  for(const[id,el]of cards)if(!keep.has(id)){el.remove();cards.delete(id)}
+  v.forEach(x=>{
+    let c=cards.get(x.id);
+    if(!c){
+      c=document.createElement('button');c.className='card';c.dataset.id=x.id;
+      const sq=document.createElement('span');sq.className='sq';sq.append(mediaEl(x,true));
+      if(x.kind==='video'){const p=document.createElement('span');p.className='play';p.textContent='Video';sq.append(p)}
+      const t=document.createElement('span');t.className='tick';sq.append(t);
+      const m=document.createElement('span');m.className='meta';c.append(sq,m);
+      cards.set(x.id,c);
+    }
+    const me=c.querySelector('.meta');me.replaceChildren();const b1=document.createElement('b');b1.textContent=x.caption||(x.kind==='video'?'Video':'Photo');const s1=document.createElement('span');s1.textContent=who(x)+' · '+fmt(x.at);me.append(b1,s1);
+    c.setAttribute('aria-label',(x.kind==='video'?'Video':'Photo')+' by '+who(x)+(x.caption?': '+x.caption:''));
+    c.classList.toggle('on',S.sel.has(x.id));
+    g.append(c);
+  });
+  const empty=!v.length;$('#empty').classList.toggle('hide',!empty);
+  $('#emptyTxt').textContent=S.items.length?'Nothing matches this filter.':(S.assets?'Be the first to add some from the trip.':'Photos will show up here as people add them.');
+  const ph=S.items.filter(x=>x.kind==='image').length;
+  $('#nPhotos').textContent=ph;$('#nVideos').textContent=S.items.length-ph;
+  const people=[...new Set(S.items.map(who))].sort((a,b)=>a.localeCompare(b));$('#nPeople').textContent=people.length;
+  const sel=$('#who'),cur=sel.value;
+  sel.replaceChildren(new Option('Everyone',''),...people.map(p=>new Option(p,p)));sel.value=people.includes(cur)?cur:'';
+  $('#selBtn').textContent=S.selecting?'Done':'Select';
+  $('#selInfo').textContent=S.selecting?S.sel.size+' selected':'';
+  $('#dlBtn').textContent=S.selecting?'Download selected':'Download all';
+  $('#dlBtn').disabled=S.selecting?!S.sel.size:!v.length;
+}
+
+/* names */
+async function names(){
+  if(!S.user)return;const ids=[...new Set([...S.items,...(S.notes||[])].map(x=>x.by).filter(Boolean))];if(!ids.length)return;
+  try{const ps=await S.user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&S.names[id]!==n){S.names[id]=n;ch=true}}if(ch){render();renderNotes()}}catch(e){}
+}
+
+/* lightbox */
+function openLb(i){S.open=i;$('#lb').classList.remove('hide');document.body.style.overflow='hidden';drawLb();$('#lbClose').focus()}
+function closeLb(){const v=view()[S.open];S.open=-1;$('#lb').classList.add('hide');$('#lbMedia').replaceChildren();document.body.style.overflow='';if(v)cards.get(v.id)?.focus()}
+function drawLb(){
+  const v=view(),x=v[S.open];if(!x){closeLb();return}
+  $('#lbMedia').replaceChildren(mediaEl(x,false));
+  $('#lbCount').textContent=(S.open+1)+' / '+v.length;
+  const c=$('#lbCap');c.replaceChildren();
+  if(x.caption){c.append(x.caption)}
+  const sm=document.createElement('small');sm.textContent='Photo by '+who(x)+' · '+fmt(x.at)+(x.size?' · '+mb(x.size):'');c.append(sm);
+  if(!S.dl){const a=document.createElement('a');a.href=blob(x.asset);a.target='_blank';a.rel='noopener';a.textContent='Open full size';const s2=document.createElement('small');s2.append(a);c.append(s2)}
+  $('#lbDl').classList.toggle('hide',!S.dl);
+  $('#lbDel').classList.toggle('hide',!(S.db&&(x.by===S.me&&S.me||S.canEdit)));
+  $('#lbPrev').disabled=S.open<=0;$('#lbNext').disabled=S.open>=v.length-1;
+}
+function step(d){const n=S.open+d;if(n>=0&&n<view().length){S.open=n;drawLb()}}
+
+/* downloads */
+const fname=x=>{const base=(x.name||'').replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||((x.kind==='video'?'video-':'photo-')+x.id.slice(0,6));return base+'.'+(EXT[x.type]||(x.kind==='video'?'mp4':'jpg'))};
+async function getBlob(x){const r=await fetch(blob(x.asset));if(!r.ok)throw new Error('missing');return r.blob()}
+async function save(filename,data){
+  try{await S.dl.save({filename,data});toast('Saved '+filename);}
+  catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'One moment, another save is still open.':c==='host_unavailable'?'This app can’t save files. Open the gallery in a browser to download.':'Couldn’t save that file.')}
+}
+async function dlOne(x){if(!S.dl)return;try{toast('Preparing '+fname(x)+'…');await save(fname(x),await getBlob(x))}catch(e){toast('That file couldn’t be fetched.')}}
+let JSZ;
+function loadZip(){return JSZ||(JSZ=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>{JSZ=null;no()};document.head.append(s)}))}
+async function dlMany(list){
+  if(!S.dl){toast('Downloads aren’t available in this view. Open each item and use “Open full size”.');return}
+  if(list.length===1)return dlOne(list[0]);
+  const b=$('#dlBtn'),lbl=b.textContent;b.disabled=true;
+  try{
+    const Z=await loadZip(),z=new Z(),used=new Set();let done=0,bytes=0;
+    for(const x of list){
+      b.textContent='Zipping '+(++done)+' of '+list.length+'…';
+      try{const bl=await getBlob(x);bytes+=bl.size;let n=fname(x),k=1;while(used.has(n))n=n.replace(/(\.\w+)$/,'-'+(++k)+'$1');used.add(n);z.file(n,bl)}catch(e){}
+    }
+    b.textContent='Packing '+mb(bytes)+'…';
+    const out=await z.generateAsync({type:'blob',compression:'STORE'});
+    await save('stella-aashiq-sri-lanka-2026.zip',out);
+  }catch(e){toast('Couldn’t build the zip. Try fewer items at a time.')}
+  b.textContent=lbl;b.disabled=false;render();
+}
+
+/* delete */
+function ask(txt){return new Promise(r=>{$('#dlgTxt').textContent=txt;const d=$('#dlg');d.classList.remove('hide');$('#dlgNo').focus();const done=v=>{d.classList.add('hide');$('#dlgYes').onclick=$('#dlgNo').onclick=null;r(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false)})}
+async function del(x){
+  if(!await ask('Delete this '+(x.kind==='video'?'video':'photo')+' for everyone? This can’t be undone.'))return;
+  try{if(S.assets){try{await S.assets.delete(x.asset)}catch(e){if(e?.code!=='not_uploader')throw e}}await S.db.doc('media/'+x.id).delete();toast('Deleted');if(S.open>=0){if(view().length===0)closeLb();else{S.open=Math.min(S.open,view().length-1)}}}
+  catch(e){toast('Couldn’t delete it right now.')}
+}
+
+/* upload */
+function dims(file,kind){
+  return new Promise(ok=>{
+    const u=URL.createObjectURL(file),done=v=>{URL.revokeObjectURL(u);ok(v)},to=setTimeout(()=>done({}),6000);
+    if(kind==='image'){const i=new Image();i.onload=()=>{clearTimeout(to);done({w:i.naturalWidth,h:i.naturalHeight})};i.onerror=()=>{clearTimeout(to);done({})};i.src=u}
+    else{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{clearTimeout(to);done({w:v.videoWidth,h:v.videoHeight})};v.onerror=()=>{clearTimeout(to);done({})};v.src=u}
+  });
+}
+async function toJpeg(file,maxSide){
+  const bm=await createImageBitmap(file);let w=bm.width,h=bm.height,k=Math.min(1,maxSide/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.9));
+}
+let busy=Promise.resolve();
+function addFiles(files){
+  const cap=$('#caption').value.trim().slice(0,140),credit=$('#credit').value.trim().slice(0,60);if(credit)setName(credit);
+  for(const f of files){
+    const li=document.createElement('li'),th=document.createElement('img'),n=document.createElement('div'),st=document.createElement('div');
+    th.className='th';n.className='nm';n.textContent=f.name;st.className='st';st.textContent='Waiting…';
+    if(f.type.startsWith('image/'))th.src=URL.createObjectURL(f);
+    li.append(th,n,st);$('#queue').prepend(li);
+    busy=busy.then(()=>one(f,cap,st,th,credit));
+  }
+  busy.then(()=>{$('#caption').value=''});
+}
+async function one(f,cap,st,th,credit){
+  const set=(t,c)=>{st.textContent=t;st.className='st '+(c||'')};
+  try{
+    let file=f,type=f.type;const isVid=type.startsWith('video/')||/\.(mov|mp4|webm|m4v)$/i.test(f.name);
+    if(isVid){
+      if(!OK_VID.includes(type)){set(/mov|quicktime/i.test(type+f.name)?'.MOV isn’t supported. Export as MP4 and try again.':'Only MP4 or WebM videos.','err');return}
+      if(f.size>MAX){set('Too big ('+mb(f.size)+'). Videos must be under 32 MB, so trim or compress it.','err');return}
+    }else{
+      if(!OK_IMG.includes(type)||f.size>MAX){
+        set('Converting…');
+        try{file=await toJpeg(f,f.size>MAX?6000:8000);type='image/jpeg';if(file.size>MAX)file=await toJpeg(f,4000)}
+        catch(e){set('This photo format can’t be read here. Save it as JPG first.','err');return}
+      }
+    }
+    const kind=isVid?'video':'image';
+    const d=await dims(file,kind);
+    set('Uploading '+mb(file.size)+'…');
+    let r;try{r=await S.assets.upload(file,{type})}catch(e){if(e?.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1500));r=await S.assets.upload(file,{type})}else throw e}
+    const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random()).replace(/[^\w]/g,'').slice(0,24);
+    const row={asset:r.id,kind,type:r.contentType||type,name:f.name.slice(0,120),size:r.sizeBytes||file.size,by:S.me||'',at:Date.now(),caption:cap,credit:credit||''};
+    if(d.w)row.w=d.w;if(d.h)row.h=d.h;
+    await S.db.doc('media/'+id).set(row);
+    set('Added','ok');
+  }catch(e){
+    const c=e?.code;
+    set(c==='too_large'?'Over the 32 MB limit.':c==='quota_or_state'||c==='quota_exceeded'?'The gallery’s storage is full.':c==='unsupported_type'?(e.message||'That file type isn’t accepted.'):c==='rate_limited'?'Too many at once. Try this one again in a minute.':'Upload failed. Try again.','err');
+  }finally{if(th.src.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(th.src),60000)}
+}
+
+/* usage meter */
+async function usage(){
+  if(!S.assets)return;
+  try{const {usage:u}=await S.assets.list();if(!u||!u.maxBytes)return;const el=$('#usage');el.textContent='Storage: '+mb(u.bytes)+' of '+mb(u.maxBytes)+' used';const m=document.createElement('span');m.className='meter';const i=document.createElement('i');i.style.width=Math.min(100,u.bytes/u.maxBytes*100)+'%';m.append(i);el.append(m)}catch(e){}
+}
+
+
+/* events */
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
+  if(S.selecting){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render();return}
+  openLb(view().findIndex(x=>x.id===id))});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{S.f=b.dataset.f;document.querySelectorAll('.chips button').forEach(o=>o.setAttribute('aria-pressed',o===b));render()});
+$('#who').onchange=e=>{S.who=e.target.value;render()};
+$('#sort').onchange=e=>{S.sort=e.target.value;cards.forEach(c=>c.remove());render()};
+$('#selBtn').onclick=()=>{S.selecting=!S.selecting;if(!S.selecting)S.sel.clear();render()};
+$('#dlBtn').onclick=()=>dlMany(S.selecting?view().filter(x=>S.sel.has(x.id)):view());
+$('#lbClose').onclick=closeLb;$('#lbPrev').onclick=()=>step(-1);$('#lbNext').onclick=()=>step(1);
+$('#lbDl').onclick=()=>{const x=view()[S.open];if(x)dlOne(x)};
+$('#lbDel').onclick=()=>{const x=view()[S.open];if(x)del(x)};
+addEventListener('keydown',e=>{if(!$('#dlg').classList.contains('hide')){if(e.key==='Escape')$('#dlgNo').click();return}if(S.open<0)return;if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1)});
+let tx=null;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)step(d<0?1:-1);tx=null});
+$('#addBtn').onclick=()=>{$('#upload').classList.remove('hide');$('#upload').scrollIntoView({behavior:'smooth'});$('#file').click()};
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{if(S.assets)addFiles([...e.dataTransfer.files])});
+addEventListener('claude:export',e=>e.detail.setRows('#grid',view().map(x=>({Type:x.kind,Caption:x.caption||'',By:who(x),Date:fmt(x.at),File:x.name||''}))));
+
+/* guestbook */
+S.notes=[];
+const gbCards=new Map();
+function renderNotes(){
+  const L=$('#gbList'),keep=new Set(S.notes.map(n=>n.id));
+  for(const[id,el]of gbCards)if(!keep.has(id)){el.remove();gbCards.delete(id)}
+  S.notes.forEach(n=>{
+    let c=gbCards.get(n.id);
+    if(!c){c=document.createElement('article');c.className='note';const p=document.createElement('p');const f=document.createElement('div');f.className='by';c.append(p,f);gbCards.set(n.id,c)}
+    c.querySelector('p').textContent=n.text;
+    const f=c.querySelector('.by');f.replaceChildren();
+    const wh=document.createElement('span');const b=document.createElement('b');b.textContent=(typeof n.name==='string'&&n.name.trim())||nm(n.by);wh.append(b,' · '+fmt(n.at));f.append(wh);
+    if(S.db&&((S.me&&n.by===S.me)||S.canEdit)){const d=document.createElement('button');d.textContent='Delete';d.onclick=async()=>{if(!await ask('Delete this message?'))return;try{await S.db.doc('guestbook/'+n.id).delete()}catch(e){toast('Couldn’t delete it right now.')}};f.append(d)}
+    L.append(c);
+  });
+  $('#gbEmpty').classList.toggle('hide',!!S.notes.length);
+}
+$('#gbText').addEventListener('input',e=>{$('#gbCount').textContent=e.target.value.length+' / 800'});
+$('#gbJump').onclick=()=>{$('#guestbook').scrollIntoView({behavior:'smooth'});setTimeout(()=>{if(!$('#gbForm').classList.contains('hide'))$('#gbText').focus({preventScroll:true})},500)};
+$('#gbForm').onsubmit=async e=>{
+  e.preventDefault();const t=$('#gbText').value.trim().slice(0,800);if(!t||!S.db)return;
+  const b=$('#gbSend');b.disabled=true;
+  try{const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random()).replace(/[^\w]/g,'').slice(0,24);
+    const gn=$('#gbName').value.trim().slice(0,60);if(gn)setName(gn);
+    await S.db.doc('guestbook/'+id).set({text:t,name:gn,by:S.me||'',at:Date.now()});
+    $('#gbText').value='';$('#gbCount').textContent='0 / 800';toast('Thank you! Your message is in the guestbook 💛')}
+  catch(err){toast(err?.code==='invalid_argument'?'You can read the guestbook but not write in it. Ask the host to invite you as an editor.':'Couldn’t save your message. Try again.')}
+  b.disabled=false;
+};
+
+/* header video: two copies swap just before the end, so the loop never stalls */
+try{
+  const vs=[...document.querySelectorAll('.bgv')];let cur=0;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const tick=()=>{const a=vs[cur],b=vs[1-cur];
+      if(a.duration&&a.currentTime>=a.duration-0.12){b.currentTime=0;b.play().then(()=>{b.classList.add('on');a.classList.remove('on');a.pause();cur=1-cur}).catch(()=>{a.currentTime=0})}
+      requestAnimationFrame(tick)};
+    vs[0].play().then(()=>requestAnimationFrame(tick)).catch(()=>{});
+  }
+}catch(e){}
+
+/* remembered name */
+{const n0=getName();if(n0){$('#credit').value=n0;$('#gbName').value=n0}}
+
+/* boot */
+render();
+(async()=>{
+  const [db,user,assets,dl]=await Promise.all([use('db'),use('user'),use('assets'),use('downloads')]);
+  Object.assign(S,{db,user,assets,dl});
+  if(!db){$('#addNote').textContent='Sign in to Claude to see and add photos.';$('#gbNote').textContent='Sign in to Claude to read and write in the guestbook.';$('#gbNote').classList.remove('hide');return}
+  if(user){try{S.me=await user.id();S.canEdit=!!await user.canEdit();S.owner=!!await user.isOwner()}catch(e){}}
+  if(assets){$('#addBtn').disabled=false;$('#addNote').textContent='Your uploads are shared with everyone who has this page.';$('#upload').classList.remove('hide');usage()}
+  else{$('#addBtn').classList.add('hide');$('#addNote').textContent='You can browse and download. Ask the host to invite you as an editor to add your own.'}
+  let canW=null;try{canW=user?await user.can('data.write'):null}catch(e){}
+  if(canW===false){$('#gbNote').textContent='Only invited guests can write here, but everyone can read along.';$('#gbNote').classList.remove('hide')}else $('#gbForm').classList.remove('hide');
+  db.collection('guestbook').orderBy('at','desc').onSnapshot(snap=>{S.notes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(n=>typeof n.text==='string');renderNotes();names()},()=>{});
+  const timer=setTimeout(()=>{if(!S.items.length)$('#emptyTxt').textContent='The gallery can’t be reached yet. It will appear as soon as it loads.'},10000);
+  db.collection('media').orderBy('at','desc').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    S.items=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.asset==='string'&&/^[\w-]+$/.test(x.asset));
+    for(const id of[...S.sel])if(!S.items.some(x=>x.id===id))S.sel.delete(id);
+    render();names();if(S.open>=0)drawLb();
+  },e=>{clearTimeout(timer);$('#emptyTxt').textContent='The gallery couldn’t load. Reload the page to try again.';$('#empty').classList.remove('hide')});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#caption,#gbText').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
