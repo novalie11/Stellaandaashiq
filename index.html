@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stella &amp; Aashiq — Sri Lanka 2026</title>
-<meta name="claude:search" content="A shared photo and video gallery for a trip to Sri Lanka and a wedding. Guests upload their pictures and clips, browse them in a plain square grid, open them full size, and download them, and write messages in a guestbook. Minimal white page set in Helvetica under a looping video of pink sunset waves on a beach, like an Are.na channel or a shared wedding album.">
 <style>
 :root{color-scheme:light;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--sun:linear-gradient(90deg,#8fd3ff,#ffb3d4 50%,#ffe27a);--acc:#f2559b}
 *{box-sizing:border-box;min-width:0}
@@ -83,7 +82,7 @@ header h1{font-size:clamp(34px,6vw,60px)}
   <div class="wrap">
     <div id="drop">
       <h2>Drop photos &amp; videos here</h2>
-      <p>JPG, PNG, WebP, GIF, MP4 or WebM · up to 32 MB each</p>
+      <p>Photos and videos (MP4, MOV, WebM) · up to 50 MB each</p>
       <input id="credit" maxlength="60" autocomplete="name" placeholder="Your name (who took these)" aria-label="Your name">
       <input id="caption" maxlength="140" placeholder="Optional caption for this batch, e.g. Rehearsal dinner">
       <button id="pick">Choose files</button>
@@ -190,7 +189,7 @@ footer .wrap{padding-block:20px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
 .meter{border-radius:4px;width:160px;height:4px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
 .meter i{display:block;height:100%;background:var(--sun);width:0}
 </style>
-<footer><div class="wrap"><span class="emo" aria-label="Stella and Aashiq, Sri Lanka 2026">💍 🥂 💐 🌺 🌴 🥥 🐘 🌊 🌅</span><span id="usage"></span><span>Full resolution, as uploaded. You can only delete your own uploads.</span></div></footer>
+<footer><div class="wrap"><span class="emo" aria-label="Stella and Aashiq, Sri Lanka 2026">💍 🥂 💐 🌺 🌴 🥥 🐘 🌊 🌅</span><span id="usage"></span><span>Full resolution, as uploaded. You can delete what you added from this phone or computer.</span></div></footer>
 <div class="rule"></div>
 
 <style>
@@ -221,19 +220,23 @@ footer .wrap{padding-block:20px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
 <div id="dlg" class="hide" role="alertdialog" aria-modal="true"><div><p id="dlgTxt"></p><button class="dark" id="dlgYes">Delete</button> <button id="dlgNo">Keep it</button></div></div>
 <div id="toast" class="hide" role="status"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const S={items:[],f:'all',who:'',sort:'desc',sel:new Set(),selecting:false,names:{},me:null,canEdit:false,owner:false,db:null,assets:null,dl:null,user:null,open:-1,settings:{}};
-const OK_IMG=['image/jpeg','image/png','image/webp','image/gif'],OK_VID=['video/mp4','video/webm'],MAX=32*1024*1024;
-const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'};
-const blob=id=>'/_blob/'+encodeURIComponent(id);
-const nm=id=>S.names[id]||'Someone';
-const who=x=>(typeof x.credit==='string'&&x.credit.trim())||(typeof x.name2==='string'&&x.name2)||nm(x.by);
+const CFG=window.GALLERY_CONFIG||{};
+const BUCKET=CFG.bucket||'gallery';
+const S={items:[],notes:[],f:'all',who:'',sort:'desc',sel:new Set(),selecting:false,me:null,sb:null,ready:false,open:-1};
+const OK_IMG=['image/jpeg','image/png','image/webp','image/gif'],OK_VID=['video/mp4','video/webm','video/quicktime'],MAX=50*1024*1024,QUOTA=1024*1024*1024;
+const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+const SAFE=/^[\w\-]+\/[\w\-.]+$/;
+const blob=path=>S.sb&&SAFE.test(path)?S.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:'';
+const who=x=>(typeof x.credit==='string'&&x.credit.trim())||'A guest';
 const NK='gal.name';const getName=()=>{try{return localStorage.getItem(NK)||''}catch(e){return ''}};const setName=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
 const fmt=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 const mb=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
+const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^\w]/g,'').slice(0,20);
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3500)}
 
 function view(){
@@ -268,8 +271,8 @@ function render(){
     c.classList.toggle('on',S.sel.has(x.id));
     g.append(c);
   });
-  const empty=!v.length;$('#empty').classList.toggle('hide',!empty);
-  $('#emptyTxt').textContent=S.items.length?'Nothing matches this filter.':(S.assets?'Be the first to add some from the trip.':'Photos will show up here as people add them.');
+  $('#empty').classList.toggle('hide',!!v.length);
+  $('#emptyTxt').textContent=S.items.length?'Nothing matches this filter.':'Be the first to add some from the trip.';
   const ph=S.items.filter(x=>x.kind==='image').length;
   $('#nPhotos').textContent=ph;$('#nVideos').textContent=S.items.length-ph;
   const people=[...new Set(S.items.map(who))].sort((a,b)=>a.localeCompare(b));$('#nPeople').textContent=people.length;
@@ -279,12 +282,15 @@ function render(){
   $('#selInfo').textContent=S.selecting?S.sel.size+' selected':'';
   $('#dlBtn').textContent=S.selecting?'Download selected':'Download all';
   $('#dlBtn').disabled=S.selecting?!S.sel.size:!v.length;
+  usage();
 }
 
-/* names */
-async function names(){
-  if(!S.user)return;const ids=[...new Set([...S.items,...(S.notes||[])].map(x=>x.by).filter(Boolean))];if(!ids.length)return;
-  try{const ps=await S.user.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&S.names[id]!==n){S.names[id]=n;ch=true}}if(ch){render();renderNotes()}}catch(e){}
+/* storage meter: sum of uploaded sizes against the free plan's 1 GB */
+function usage(){
+  const el=$('#usage');if(!S.ready){el.textContent='';return}
+  const used=S.items.reduce((a,x)=>a+(+x.size||0),0);
+  el.textContent='Storage: '+mb(used)+' of 1 GB used';
+  const m=document.createElement('span');m.className='meter';const i=document.createElement('i');i.style.width=Math.min(100,used/QUOTA*100)+'%';m.append(i);el.append(m);
 }
 
 /* lightbox */
@@ -296,10 +302,8 @@ function drawLb(){
   $('#lbCount').textContent=(S.open+1)+' / '+v.length;
   const c=$('#lbCap');c.replaceChildren();
   if(x.caption){c.append(x.caption)}
-  const sm=document.createElement('small');sm.textContent='Photo by '+who(x)+' · '+fmt(x.at)+(x.size?' · '+mb(x.size):'');c.append(sm);
-  if(!S.dl){const a=document.createElement('a');a.href=blob(x.asset);a.target='_blank';a.rel='noopener';a.textContent='Open full size';const s2=document.createElement('small');s2.append(a);c.append(s2)}
-  $('#lbDl').classList.toggle('hide',!S.dl);
-  $('#lbDel').classList.toggle('hide',!(S.db&&(x.by===S.me&&S.me||S.canEdit)));
+  const sm=document.createElement('small');sm.textContent=(x.kind==='video'?'Video':'Photo')+' by '+who(x)+' · '+fmt(x.at)+(x.size?' · '+mb(x.size):'');c.append(sm);
+  $('#lbDel').classList.toggle('hide',!(S.me&&x.by===S.me));
   $('#lbPrev').disabled=S.open<=0;$('#lbNext').disabled=S.open>=v.length-1;
 }
 function step(d){const n=S.open+d;if(n>=0&&n<view().length){S.open=n;drawLb()}}
@@ -307,15 +311,14 @@ function step(d){const n=S.open+d;if(n>=0&&n<view().length){S.open=n;drawLb()}}
 /* downloads */
 const fname=x=>{const base=(x.name||'').replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||((x.kind==='video'?'video-':'photo-')+x.id.slice(0,6));return base+'.'+(EXT[x.type]||(x.kind==='video'?'mp4':'jpg'))};
 async function getBlob(x){const r=await fetch(blob(x.asset));if(!r.ok)throw new Error('missing');return r.blob()}
-async function save(filename,data){
-  try{await S.dl.save({filename,data});toast('Saved '+filename);}
-  catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'One moment, another save is still open.':c==='host_unavailable'?'This app can’t save files. Open the gallery in a browser to download.':'Couldn’t save that file.')}
+function save(filename,data){
+  const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Downloading '+filename);
 }
-async function dlOne(x){if(!S.dl)return;try{toast('Preparing '+fname(x)+'…');await save(fname(x),await getBlob(x))}catch(e){toast('That file couldn’t be fetched.')}}
+async function dlOne(x){try{toast('Preparing '+fname(x)+'…');save(fname(x),await getBlob(x))}catch(e){toast('That file couldn’t be fetched.')}}
 let JSZ;
 function loadZip(){return JSZ||(JSZ=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>{JSZ=null;no()};document.head.append(s)}))}
 async function dlMany(list){
-  if(!S.dl){toast('Downloads aren’t available in this view. Open each item and use “Open full size”.');return}
   if(list.length===1)return dlOne(list[0]);
   const b=$('#dlBtn'),lbl=b.textContent;b.disabled=true;
   try{
@@ -325,18 +328,21 @@ async function dlMany(list){
       try{const bl=await getBlob(x);bytes+=bl.size;let n=fname(x),k=1;while(used.has(n))n=n.replace(/(\.\w+)$/,'-'+(++k)+'$1');used.add(n);z.file(n,bl)}catch(e){}
     }
     b.textContent='Packing '+mb(bytes)+'…';
-    const out=await z.generateAsync({type:'blob',compression:'STORE'});
-    await save('stella-aashiq-sri-lanka-2026.zip',out);
+    save('stella-aashiq-sri-lanka-2026.zip',await z.generateAsync({type:'blob',compression:'STORE'}));
   }catch(e){toast('Couldn’t build the zip. Try fewer items at a time.')}
   b.textContent=lbl;b.disabled=false;render();
 }
 
-/* delete */
+/* delete (own uploads only; the database enforces this too) */
 function ask(txt){return new Promise(r=>{$('#dlgTxt').textContent=txt;const d=$('#dlg');d.classList.remove('hide');$('#dlgNo').focus();const done=v=>{d.classList.add('hide');$('#dlgYes').onclick=$('#dlgNo').onclick=null;r(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false)})}
 async function del(x){
   if(!await ask('Delete this '+(x.kind==='video'?'video':'photo')+' for everyone? This can’t be undone.'))return;
-  try{if(S.assets){try{await S.assets.delete(x.asset)}catch(e){if(e?.code!=='not_uploader')throw e}}await S.db.doc('media/'+x.id).delete();toast('Deleted');if(S.open>=0){if(view().length===0)closeLb();else{S.open=Math.min(S.open,view().length-1)}}}
-  catch(e){toast('Couldn’t delete it right now.')}
+  try{
+    const {error:e1}=await S.sb.from('media').delete().eq('id',x.id);if(e1)throw e1;
+    await S.sb.storage.from(BUCKET).remove([x.asset]);
+    S.items=S.items.filter(i=>i.id!==x.id);render();toast('Deleted');
+    if(S.open>=0){if(!view().length)closeLb();else{S.open=Math.min(S.open,view().length-1);drawLb()}}
+  }catch(e){toast('Couldn’t delete it right now.')}
 }
 
 /* upload */
@@ -354,6 +360,7 @@ async function toJpeg(file,maxSide){
 }
 let busy=Promise.resolve();
 function addFiles(files){
+  if(!S.ready){toast('The gallery is still connecting. Try again in a moment.');return}
   const cap=$('#caption').value.trim().slice(0,140),credit=$('#credit').value.trim().slice(0,60);if(credit)setName(credit);
   for(const f of files){
     const li=document.createElement('li'),th=document.createElement('img'),n=document.createElement('div'),st=document.createElement('div');
@@ -367,10 +374,13 @@ function addFiles(files){
 async function one(f,cap,st,th,credit){
   const set=(t,c)=>{st.textContent=t;st.className='st '+(c||'')};
   try{
-    let file=f,type=f.type;const isVid=type.startsWith('video/')||/\.(mov|mp4|webm|m4v)$/i.test(f.name);
+    let file=f,type=f.type||'';const isVid=type.startsWith('video/')||/\.(mov|mp4|webm|m4v)$/i.test(f.name);
     if(isVid){
-      if(!OK_VID.includes(type)){set(/mov|quicktime/i.test(type+f.name)?'.MOV isn’t supported. Export as MP4 and try again.':'Only MP4 or WebM videos.','err');return}
-      if(f.size>MAX){set('Too big ('+mb(f.size)+'). Videos must be under 32 MB, so trim or compress it.','err');return}
+      if(!type&&/\.mov$/i.test(f.name))type='video/quicktime';
+      if(!type&&/\.(mp4|m4v)$/i.test(f.name))type='video/mp4';
+      if(type==='video/x-m4v')type='video/mp4';
+      if(!OK_VID.includes(type)){set('Only MP4, MOV or WebM videos.','err');return}
+      if(f.size>MAX){set('Too big ('+mb(f.size)+'). Videos must be under 50 MB, so trim it first.','err');return}
     }else{
       if(!OK_IMG.includes(type)||f.size>MAX){
         set('Converting…');
@@ -381,24 +391,20 @@ async function one(f,cap,st,th,credit){
     const kind=isVid?'video':'image';
     const d=await dims(file,kind);
     set('Uploading '+mb(file.size)+'…');
-    let r;try{r=await S.assets.upload(file,{type})}catch(e){if(e?.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1500));r=await S.assets.upload(file,{type})}else throw e}
-    const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random()).replace(/[^\w]/g,'').slice(0,24);
-    const row={asset:r.id,kind,type:r.contentType||type,name:f.name.slice(0,120),size:r.sizeBytes||file.size,by:S.me||'',at:Date.now(),caption:cap,credit:credit||''};
+    const path=S.me+'/'+Date.now()+'-'+rid()+'.'+(EXT[type]||'bin');
+    const {error:e1}=await S.sb.storage.from(BUCKET).upload(path,file,{contentType:type,cacheControl:'31536000',upsert:false});
+    if(e1)throw e1;
+    const row={path,kind,type,name:f.name.slice(0,120),size:file.size,caption:cap||null,credit:credit||null};
     if(d.w)row.w=d.w;if(d.h)row.h=d.h;
-    await S.db.doc('media/'+id).set(row);
+    const {data,error:e2}=await S.sb.from('media').insert(row).select().single();
+    if(e2){await S.sb.storage.from(BUCKET).remove([path]);throw e2}
+    if(data&&!S.items.some(x=>x.id===data.id)){S.items.unshift(toItem(data));render()}
     set('Added','ok');
   }catch(e){
-    const c=e?.code;
-    set(c==='too_large'?'Over the 32 MB limit.':c==='quota_or_state'||c==='quota_exceeded'?'The gallery’s storage is full.':c==='unsupported_type'?(e.message||'That file type isn’t accepted.'):c==='rate_limited'?'Too many at once. Try this one again in a minute.':'Upload failed. Try again.','err');
+    const m=String(e?.message||e?.error||'');
+    set(/exceeded|too large|payload/i.test(m)?'Over the 50 MB limit.':/quota|storage limit/i.test(m)?'The gallery’s storage is full.':/mime|type/i.test(m)?'That file type isn’t accepted.':'Upload failed. Try again.','err');
   }finally{if(th.src.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(th.src),60000)}
 }
-
-/* usage meter */
-async function usage(){
-  if(!S.assets)return;
-  try{const {usage:u}=await S.assets.list();if(!u||!u.maxBytes)return;const el=$('#usage');el.textContent='Storage: '+mb(u.bytes)+' of '+mb(u.maxBytes)+' used';const m=document.createElement('span');m.className='meter';const i=document.createElement('i');i.style.width=Math.min(100,u.bytes/u.maxBytes*100)+'%';m.append(i);el.append(m)}catch(e){}
-}
-
 
 /* events */
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
@@ -419,11 +425,9 @@ $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 const dz=$('#drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>{if(S.assets)addFiles([...e.dataTransfer.files])});
-addEventListener('claude:export',e=>e.detail.setRows('#grid',view().map(x=>({Type:x.kind,Caption:x.caption||'',By:who(x),Date:fmt(x.at),File:x.name||''}))));
+dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 
 /* guestbook */
-S.notes=[];
 const gbCards=new Map();
 function renderNotes(){
   const L=$('#gbList'),keep=new Set(S.notes.map(n=>n.id));
@@ -433,8 +437,8 @@ function renderNotes(){
     if(!c){c=document.createElement('article');c.className='note';const p=document.createElement('p');const f=document.createElement('div');f.className='by';c.append(p,f);gbCards.set(n.id,c)}
     c.querySelector('p').textContent=n.text;
     const f=c.querySelector('.by');f.replaceChildren();
-    const wh=document.createElement('span');const b=document.createElement('b');b.textContent=(typeof n.name==='string'&&n.name.trim())||nm(n.by);wh.append(b,' · '+fmt(n.at));f.append(wh);
-    if(S.db&&((S.me&&n.by===S.me)||S.canEdit)){const d=document.createElement('button');d.textContent='Delete';d.onclick=async()=>{if(!await ask('Delete this message?'))return;try{await S.db.doc('guestbook/'+n.id).delete()}catch(e){toast('Couldn’t delete it right now.')}};f.append(d)}
+    const wh=document.createElement('span');const b=document.createElement('b');b.textContent=(n.name||'').trim()||'A guest';wh.append(b,' · '+fmt(n.at));f.append(wh);
+    if(S.me&&n.by===S.me){const d=document.createElement('button');d.textContent='Delete';d.onclick=async()=>{if(!await ask('Delete this message?'))return;const {error}=await S.sb.from('guestbook').delete().eq('id',n.id);if(error)toast('Couldn’t delete it right now.');else{S.notes=S.notes.filter(m=>m.id!==n.id);renderNotes()}};f.append(d)}
     L.append(c);
   });
   $('#gbEmpty').classList.toggle('hide',!!S.notes.length);
@@ -442,13 +446,12 @@ function renderNotes(){
 $('#gbText').addEventListener('input',e=>{$('#gbCount').textContent=e.target.value.length+' / 800'});
 $('#gbJump').onclick=()=>{$('#guestbook').scrollIntoView({behavior:'smooth'});setTimeout(()=>{if(!$('#gbForm').classList.contains('hide'))$('#gbText').focus({preventScroll:true})},500)};
 $('#gbForm').onsubmit=async e=>{
-  e.preventDefault();const t=$('#gbText').value.trim().slice(0,800);if(!t||!S.db)return;
+  e.preventDefault();const t=$('#gbText').value.trim().slice(0,800);if(!t||!S.ready)return;
   const b=$('#gbSend');b.disabled=true;
-  try{const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random()).replace(/[^\w]/g,'').slice(0,24);
-    const gn=$('#gbName').value.trim().slice(0,60);if(gn)setName(gn);
-    await S.db.doc('guestbook/'+id).set({text:t,name:gn,by:S.me||'',at:Date.now()});
-    $('#gbText').value='';$('#gbCount').textContent='0 / 800';toast('Thank you! Your message is in the guestbook 💛')}
-  catch(err){toast(err?.code==='invalid_argument'?'You can read the guestbook but not write in it. Ask the host to invite you as an editor.':'Couldn’t save your message. Try again.')}
+  const gn=$('#gbName').value.trim().slice(0,60);if(gn)setName(gn);
+  const {data,error}=await S.sb.from('guestbook').insert({text:t,name:gn||null}).select().single();
+  if(error)toast('Couldn’t save your message. Try again.');
+  else{if(data&&!S.notes.some(n=>n.id===data.id)){S.notes.unshift(toNote(data));renderNotes()}$('#gbText').value='';$('#gbCount').textContent='0 / 800';toast('Thank you! Your message is in the guestbook 💛')}
   b.disabled=false;
 };
 
@@ -466,28 +469,46 @@ try{
 /* remembered name */
 {const n0=getName();if(n0){$('#credit').value=n0;$('#gbName').value=n0}}
 
+/* data */
+const toItem=r=>({id:r.id,asset:r.path,kind:r.kind,type:r.type,name:r.name,size:r.size,w:r.w,h:r.h,caption:r.caption||'',credit:r.credit||'',by:r.owner,at:Date.parse(r.created_at)||Date.now()});
+const toNote=r=>({id:r.id,text:r.text,name:r.name||'',by:r.owner,at:Date.parse(r.created_at)||Date.now()});
+async function loadMedia(){
+  const {data,error}=await S.sb.from('media').select('*').order('created_at',{ascending:false}).limit(2000);
+  if(error)throw error;
+  S.items=(data||[]).map(toItem).filter(x=>SAFE.test(x.asset)&&(x.kind==='image'||x.kind==='video'));
+  for(const id of[...S.sel])if(!S.items.some(x=>x.id===id))S.sel.delete(id);
+  render();if(S.open>=0)drawLb();
+}
+async function loadNotes(){
+  const {data,error}=await S.sb.from('guestbook').select('*').order('created_at',{ascending:false}).limit(1000);
+  if(!error){S.notes=(data||[]).map(toNote).filter(n=>typeof n.text==='string');renderNotes()}
+}
+let reT;const reload=()=>{clearTimeout(reT);reT=setTimeout(()=>{loadMedia().catch(()=>{});loadNotes()},400)};
+
 /* boot */
 render();
 (async()=>{
-  const [db,user,assets,dl]=await Promise.all([use('db'),use('user'),use('assets'),use('downloads')]);
-  Object.assign(S,{db,user,assets,dl});
-  if(!db){$('#addNote').textContent='Sign in to Claude to see and add photos.';$('#gbNote').textContent='Sign in to Claude to read and write in the guestbook.';$('#gbNote').classList.remove('hide');return}
-  if(user){try{S.me=await user.id();S.canEdit=!!await user.canEdit();S.owner=!!await user.isOwner()}catch(e){}}
-  if(assets){$('#addBtn').disabled=false;$('#addNote').textContent='Your uploads are shared with everyone who has this page.';$('#upload').classList.remove('hide');usage()}
-  else{$('#addBtn').classList.add('hide');$('#addNote').textContent='You can browse and download. Ask the host to invite you as an editor to add your own.'}
-  let canW=null;try{canW=user?await user.can('data.write'):null}catch(e){}
-  if(canW===false){$('#gbNote').textContent='Only invited guests can write here, but everyone can read along.';$('#gbNote').classList.remove('hide')}else $('#gbForm').classList.remove('hide');
-  db.collection('guestbook').orderBy('at','desc').onSnapshot(snap=>{S.notes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(n=>typeof n.text==='string');renderNotes();names()},()=>{});
-  const timer=setTimeout(()=>{if(!S.items.length)$('#emptyTxt').textContent='The gallery can’t be reached yet. It will appear as soon as it loads.'},10000);
-  db.collection('media').orderBy('at','desc').onSnapshot(snap=>{
-    if(!snap.metadata.fromCache)clearTimeout(timer);
-    S.items=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.asset==='string'&&/^[\w-]+$/.test(x.asset));
-    for(const id of[...S.sel])if(!S.items.some(x=>x.id===id))S.sel.delete(id);
-    render();names();if(S.open>=0)drawLb();
-  },e=>{clearTimeout(timer);$('#emptyTxt').textContent='The gallery couldn’t load. Reload the page to try again.';$('#empty').classList.remove('hide')});
+  const note=$('#addNote');
+  if(!CFG.url||!CFG.key||!window.supabase){
+    note.textContent='The gallery isn’t connected yet. See the README to finish setup.';
+    $('#gbNote').textContent='The guestbook isn’t connected yet.';$('#gbNote').classList.remove('hide');return;
+  }
+  S.sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  try{
+    let {data:{session}}=await S.sb.auth.getSession();
+    if(!session){const r=await S.sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+    S.me=session?.user?.id||null;
+  }catch(e){note.textContent='Couldn’t connect. Reload the page to try again.';return}
+  S.ready=true;
+  $('#addBtn').disabled=false;$('#upload').classList.remove('hide');$('#gbForm').classList.remove('hide');
+  note.textContent='Everything you add is shared with everyone who has this link.';
+  const timer=setTimeout(()=>{if(!S.items.length)$('#emptyTxt').textContent='The gallery is taking a while to load…'},10000);
+  try{await loadMedia()}catch(e){$('#emptyTxt').textContent='The gallery couldn’t load. Reload the page to try again.';$('#empty').classList.remove('hide')}
+  clearTimeout(timer);loadNotes();
+  S.sb.channel('gallery').on('postgres_changes',{event:'*',schema:'public',table:'media'},reload).on('postgres_changes',{event:'*',schema:'public',table:'guestbook'},reload).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload()});
 })();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#caption,#gbText').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
