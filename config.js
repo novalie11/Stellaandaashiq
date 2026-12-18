@@ -2,7 +2,7 @@
 // The anon / publishable key is meant to be public; the database rules in supabase-setup.sql keep things safe.
 // Never put the service_role / secret key here.
 window.GALLERY_CONFIG = {
-  url: "",   // e.g. "https://abcdefghijkl.supabase.co"
-  key: "",   // the anon (public) key, or the publishable key starting with "sb_publishable_"
+  url: "https://pvgjvgliciqjukllrenw.supabase.co",   // e.g. "https://abcdefghijkl.supabase.co"
+  key: "sb_publishable_q2pZvYr6ULUuNdJxSGaoOw_s3Wgy2Yo",   // the anon (public) key, or the publishable key starting with "sb_publishable_"
   bucket: "gallery"
 };
